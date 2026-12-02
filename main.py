@@ -206,9 +206,12 @@ def on_batch(state, batch):
             # close fell below EMA50. Sell everything that is left.
             orders.append(_sell(sym, held))
             a.reset()
-        elif a.tranches == 1 and not a.half_sold:
+        elif a.tranches == 1:
             # Pyramid: one tranche in, close 100 bps above the entry
             # reference. At most 3 attempts (the bar it first holds, +2).
+            # A half-exited position may pyramid back in on a second leg
+            # up (matches the backtested design); the exit-rest rule
+            # below still governs the final exit while half_sold is set.
             if close * BPS >= a.entry * (BPS + PYRAMID_BPS):
                 if a.pyramid_tries < PYRAMID_ATTEMPTS:
                     a.pyramid_tries += 1
